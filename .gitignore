@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.local
+server/data/runtime-state.json
+*.log
+.DS_Store

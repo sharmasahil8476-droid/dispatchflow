@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DispatchFlow — HackTheFuture Round 1 Proposal</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .page {
+      page-break-after: always;
+      padding: 8px 0;
+    }
+    .page:last-child { page-break-after: auto; }
+    .hero-banner {
+      background: linear-gradient(135deg, #06090e 0%, #0f172a 60%, #064e3b 100%);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 18px;
+    }
+    .tag {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-banner h1 { font-size: 28px; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .hero-banner p { color: #cbd5e1; font-size: 14px; max-width: 620px; }
+    h2 {
+      font-size: 16px;
+      color: #064e3b;
+      border-bottom: 2px solid #10b981;
+      padding-bottom: 5px;
+      margin: 16px 0 10px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+    .card h3 { font-size: 13px; color: #0f172a; margin-bottom: 5px; }
+    .card p, .card li { font-size: 12px; color: #334155; }
+    .card ul { padding-left: 16px; }
+    .stat { font-size: 22px; font-weight: 800; color: #059669; }
+    .flow-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.65;
+      margin: 10px 0;
+    }
+    .flow-box strong { color: #34d399; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    th { background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .footer-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero-banner">
+      <div class="tag">HACKTHEFUTURE 2026 · ROUND 1 PRODUCT PROPOSAL</div>
+      <h1>DispatchFlow — Real-Time Voice AI Dispatcher &amp; Mission Control</h1>
+      <p>An autonomous phone-call AI receptionist and live operations command center that answers urgent calls in English &amp; Hinglish, executes real booking and escalation tools mid-call, and syncs live over WebSockets.</p>
+    </div>
+
+    <h2>1. The Problem We Solve</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="stat">35–45%</div>
+        <h3>Missed Urgent Calls</h3>
+        <p>Local clinics, AC/plumbing repair teams, and campus hostels miss nearly half of peak-hour and after-hours calls—losing customers and delaying emergencies.</p>
+      </div>
+      <div class="card">
+        <div class="stat">12+ min</div>
+        <h3>Broken IVR Friction</h3>
+        <p>Legacy "Press 1, Press 2" phone menus fail panicked callers, cannot understand Hinglish or interruptions, and never book live slots automatically.</p>
+      </div>
+      <div class="card">
+        <div class="stat">0%</div>
+        <h3>Live Ops Visibility</h3>
+        <p>Human supervisors have zero real-time visibility into active calls, tool lookups, or critical emergencies until after a caller hangs up frustrated.</p>
+      </div>
+    </div>
+
+    <h2>2. The DispatchFlow Solution</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Natural Voice-First Calling (English &amp; Hinglish)</h3>
+        <p>Callers dial a real phone number powered by <strong>Twilio ConversationRelay</strong> (or test via our live browser mic simulator). Callers can interrupt naturally mid-sentence (barge-in) or press keypad <strong>[1]</strong> for immediate emergency escalation.</p>
+      </div>
+      <div class="card">
+        <h3>5 Autonomous Mid-Call AI Tools</h3>
+        <ul>
+          <li><strong>lookup_caller_history():</strong> Recognizes VIP &amp; returning callers instantly.</li>
+          <li><strong>check_available_slots():</strong> Queries live crew/doctor schedules.</li>
+          <li><strong>create_dispatch_ticket():</strong> Books slot + generates code (DF-XXXX).</li>
+          <li><strong>escalate_emergency():</strong> Fires glowing Red Alert on Mission Control.</li>
+          <li><strong>send_sms_confirmation():</strong> Texts live Twilio confirmation mid-call.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>3. System Architecture &amp; Tech Stack</h2>
+    <div class="flow-box">
+      <strong>[Caller Phone / Browser Mic]</strong> ──► <strong>Twilio ConversationRelay (/twiml &amp; wss:///ws/twilio)</strong><br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;└──► <strong>Node.js + TypeScript Server</strong> (Barge-In Interrupt Handler + DTMF [1] SOS + Signature Check)<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──► <strong>Google Gemini 4 Hydrogen</strong> (@google/genai Interactions API) + <strong>Groq</strong> Fast Failover<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──► <strong>5 Live Dispatch Tools</strong> (Slots, Roster, Tickets, Emergency Escalation, Twilio SMS)<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──► <strong>Real-Time WebSocket Broadcast (/ws/dashboard)</strong> ──► <strong>React + Vite Mission Control UI</strong>
+    </div>
+
+    <div class="footer-note">
+      <span>DispatchFlow · MIT Open-Source Prototype Ready</span>
+      <span>Page 1 of 2</span>
+    </div>
+  </div>
+
+  <div class="page">
+    <h2>4. Multi-Vertical SaaS Capability (Working Prototype Included)</h2>
+    <p>DispatchFlow ships with 1-click vertical switching inside Mission Control so any service organization can deploy immediately:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Vertical</th>
+          <th>Target Customers</th>
+          <th>Autonomous Mid-Call Actions</th>
+          <th>Emergency Trigger Examples</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>SwiftFix Field Dispatch</strong></td>
+          <td>HVAC, Plumbing, Electrical &amp; Home Service Fleets</td>
+          <td>Hinglish booking, technician zone routing, DF-XXXX confirmation SMS</td>
+          <td>Burst pipe flooding, gas leak, sparking breaker</td>
+        </tr>
+        <tr>
+          <td><strong>MedPulse Urgent Care</strong></td>
+          <td>Clinics, Diagnostics &amp; Pediatric Centers</td>
+          <td>Symptom triage, specialist slot reservation, safe non-prescriptive guidance</td>
+          <td>Chest pain, severe breathing trouble, keypad [1] SOS</td>
+        </tr>
+        <tr>
+          <td><strong>CampusHub Hostel Ops</strong></td>
+          <td>University Hostels, IT Helpdesks &amp; Facilities</td>
+          <td>Room/block ticket creation, Wi-Fi/power crew dispatch, exam-night priority</td>
+          <td>Stuck elevator, fire alarm, power outage</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Commercial B2B Business Model &amp; Roadmap</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Starter — $49 / mo</h3>
+        <p>500 AI voice minutes, 1 dedicated hotline, automated booking &amp; SMS, live Mission Control dashboard.</p>
+      </div>
+      <div class="card">
+        <h3>Growth — $199 / mo</h3>
+        <p>3,000 voice minutes, up to 5 local numbers, supervisor Red-Alert routing, CRM webhooks &amp; analytics.</p>
+      </div>
+      <div class="card">
+        <h3>Enterprise — Custom</h3>
+        <p>Unlimited concurrent SIP/Relay trunks, branded multilingual voices, zero-retention cloud deploy.</p>
+      </div>
+    </div>
+
+    <h2>6. Execution Milestones (Dec 2026 – Jan 2027)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Deliverables</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Round 1 (Dec 25–26)</strong></td>
+          <td>Full architecture, multi-vertical backend, React Mission Control UI, live voice simulator &amp; Twilio ConversationRelay server.</td>
+          <td><strong>Built &amp; Verified</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Round 2 (Dec 27–30)</strong></td>
+          <td>Live public deployment (Cloudflare Pages + Render/Oracle), connected Gemini 4 + Twilio hotline, live SMS &amp; analytics.</td>
+          <td><strong>Ready to Deploy</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Round 3 (Jan 1–4)</strong></td>
+          <td>Production security hardening (Twilio signature enforcement), post-call analytics summaries, 3-minute live phone demo video.</td>
+          <td><strong>Scheduled</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-note">
+      <span>Built with TypeScript, React, Twilio ConversationRelay &amp; Gemini 4 Hydrogen</span>
+      <span>Page 2 of 2</span>
+    </div>
+  </div>
+</body>
+</html>

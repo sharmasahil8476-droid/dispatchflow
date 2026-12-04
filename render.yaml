@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: dispatchflow-server
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm --prefix server install && npm --prefix server run build && npm --prefix web install && npm --prefix web run build
+    startCommand: node server/dist/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: TWILIO_VALIDATE_SIGNATURES
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false

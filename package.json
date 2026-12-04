@@ -1,0 +1,13 @@
+{
+  "name": "dispatchflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time Voice AI Dispatcher & Mission Control powered by Twilio ConversationRelay and Gemini Interactions API",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix web install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix server run build && npm --prefix web run build",
+    "start:server": "npm --prefix server run start"
+  }
+}
