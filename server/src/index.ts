@@ -1,6 +1,7 @@
 import path from 'node:path';
 import http from 'node:http';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
@@ -15,9 +16,14 @@ import {
 } from './twilioRelay.js';
 import type { DispatchTicket, SystemCapabilities, VerticalId } from './types.js';
 
-// Load .env from project root or server directory
-dotenv.config({ path: path.resolve(process.cwd(), '..', '.env') });
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const SERVER_ROOT = path.resolve(__dirname, '..');
+const PROJECT_ROOT = path.resolve(SERVER_ROOT, '..');
+
+// Load .env from project root or server directory regardless of cwd
+dotenv.config({ path: path.join(PROJECT_ROOT, '.env') });
+dotenv.config({ path: path.join(SERVER_ROOT, '.env') });
 
 const PORT = Number(process.env.PORT || 8787);
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
@@ -168,7 +174,7 @@ app.all('/twiml', (req, res) => {
 });
 
 // Serve built web UI when present (single-server deploy on Oracle / Render / Azure!)
-const webDistDir = path.resolve(process.cwd(), '..', 'web', 'dist');
+const webDistDir = path.join(PROJECT_ROOT, 'web', 'dist');
 if (fs.existsSync(webDistDir)) {
   app.use(express.static(webDistDir));
   app.get('*', (req, res, next) => {

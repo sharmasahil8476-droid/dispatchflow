@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import type {
   CallSession,
   CallerRecord,
@@ -203,7 +204,8 @@ class DispatchStore {
   private persistPath: string;
 
   constructor() {
-    this.persistPath = path.resolve(process.cwd(), 'data', 'runtime-state.json');
+    const serverRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    this.persistPath = path.join(serverRoot, 'data', 'runtime-state.json');
     this.loadPersisted();
   }
 
