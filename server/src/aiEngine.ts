@@ -25,8 +25,10 @@ function buildSystemInstruction(session: CallSession): string {
   ].join('\n');
 }
 
-function getGeminiModel(): string {
-  return process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+function getGeminiModelCandidates(): string[] {
+  const configured = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+  const fallbacks = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-argon'];
+  return Array.from(new Set([configured, ...fallbacks]));
 }
 
 function getGroqModel(): string {
@@ -39,9 +41,12 @@ export function detectActiveEngine(): 'gemini' | 'groq' | 'demo' {
   return 'demo';
 }
 
-async function runGeminiTurn(session: CallSession, callerUtterance: string): Promise<string> {
+async function runGeminiTurnWithModel(
+  session: CallSession,
+  callerUtterance: string,
+  model: string,
+): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const model = getGeminiModel();
   const systemInstruction = buildSystemInstruction(session);
 
   const geminiTools = DISPATCH_TOOLS.map((tool) => ({
@@ -98,6 +103,20 @@ async function runGeminiTurn(session: CallSession, callerUtterance: string): Pro
     interaction.output_text?.trim() ||
     'I have updated your dispatch record. Is there anything else I can help with on this call?'
   );
+}
+
+async function runGeminiTurn(session: CallSession, callerUtterance: string): Promise<string> {
+  let lastError: unknown;
+  for (const model of getGeminiModelCandidates()) {
+    try {
+      return await runGeminiTurnWithModel(session, callerUtterance, model);
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`[DispatchFlow] Gemini model ${model} unavailable (${msg.slice(0, 120)}); trying next candidate...`);
+    }
+  }
+  throw lastError;
 }
 
 async function runGroqTurn(session: CallSession, callerUtterance: string): Promise<string> {
