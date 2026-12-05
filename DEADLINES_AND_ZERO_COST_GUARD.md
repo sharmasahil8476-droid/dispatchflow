@@ -4,6 +4,9 @@
 
 ## Active Registered Hackathons & Accounts
 - **Project Repo:** `https://github.com/sharmasahil8476-droid/dispatchflow` (Public, MIT License)
+- **Live Production URL ($0 Render Free Tier):** `https://dispatchflow-server.onrender.com`
+- **Live Twilio Voice Webhook:** `https://dispatchflow-server.onrender.com/twiml`
+- **Live Twilio ConversationRelay WS:** `wss://dispatchflow-server.onrender.com/ws/twilio`
 - **Local Project Path:** `C:\Users\sharm\.gemini\antigravity\scratch\dispatchflow`
 - **Gmail Monitored:** `sharmasahil8476@gmail.com`
 - **HackTheFuture (Unstop):** Registered as Team `khanda` (`https://unstop.com/hackathons/hackthefuture-hackathon-buildx-1839918`)
@@ -18,8 +21,8 @@
 
 | Date (IST) | Event / Deadline | Action Required | Cost Guard |
 | :--- | :--- | :--- | :--- |
-| **Dec 5–7, 2026** | Deploy DispatchFlow live on Render Free Tier | Sign in with GitHub on `render.com/deploy?repo=https://github.com/sharmasahil8476-droid/dispatchflow` (Free $0 tier, no card) | **$0 forever** |
-| **Dec 7–10, 2026** | **Twilio $25 Promo Code Arrives in Gmail** | Redeem in Twilio Console → Billing → Overview → Add more funds → Redeem promo code; buy 1 US/local Voice number; set Voice Webhook to `https://<render-url>/twiml` | **CRITICAL: Turn Auto-Recharge OFF!** |
+| **Dec 5, 2026 (DONE)** | Deploy DispatchFlow live on Render Free Tier | Live at `https://dispatchflow-server.onrender.com` (`gemini-3.5-flash-lite`, no card) | **$0 forever** |
+| **Dec 7–10, 2026** | **Twilio $25 Promo Code Arrives in Gmail** | Redeem in Twilio Console → Billing → Overview → Add more funds → Redeem promo code; buy 1 US/local Voice number; set Voice Webhook to `https://dispatchflow-server.onrender.com/twiml` | **CRITICAL: Turn Auto-Recharge OFF!** |
 | **Dec 23, 2026 (1:00 PM IST)** | HackTheFuture registration / team edit closes | Confirm Team `khanda` profile is complete on Unstop | **$0** |
 | **Dec 25, 10:00 AM – Dec 26, 6:00 PM IST** | **HackTheFuture Round 1 (Structured PDF)** | Print `docs/HackTheFuture_Round1_Pitch.html` to PDF (`Ctrl+P` → Save as PDF) and upload on Unstop | **$0** |
 | **Dec 27, 10:00 AM – Dec 30, 10:01 AM IST** | **HackTheFuture Round 2 (Functional Build)** | Submit live Render URL + GitHub repo + working Gemini AI demo | **$0** |

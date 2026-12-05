@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     rootDir: .
-    buildCommand: npm --prefix server install && npm --prefix server run build && npm --prefix web install && npm --prefix web run build
+    buildCommand: npm --prefix server install --include=dev && npm --prefix server run build && npm --prefix web install --include=dev && npm --prefix web run build
     startCommand: node server/dist/index.js
     envVars:
       - key: NODE_ENV
@@ -18,7 +18,7 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: PUBLIC_BASE_URL
-        sync: false
+        value: https://dispatchflow-server.onrender.com
       - key: TWILIO_ACCOUNT_SID
         sync: false
       - key: TWILIO_AUTH_TOKEN
