@@ -659,6 +659,25 @@ select {
   gap: 4px;
 }
 
+.radar-wrap {
+  position: relative;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.12), #06090e 72%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.radar-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-ring 1.6s ease-out infinite;
+}
+
+@keyframes radar-ring {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
 /* Landing / SaaS View (T2 Grant Ready!) */
 .landing-wrap {
   max-width: 1180px;

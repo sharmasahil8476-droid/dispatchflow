@@ -52,6 +52,13 @@ export function validateTwilioWsRequest(req: IncomingMessage, expectedWsUrl: str
   return twilio.validateRequest(authToken, signature, expectedWsUrl, {});
 }
 
+function splitIntoSpokenChunks(text: string): string[] {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return [];
+  const sentences = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleaned];
+  return sentences.map((s) => s.trim()).filter(Boolean);
+}
+
 export function attachTwilioConversationRelay(ws: WebSocket): void {
   let activeCallSid = '';
   let activeGenerationToken = 0;
@@ -84,16 +91,19 @@ export function attachTwilioConversationRelay(ws: WebSocket): void {
         const myToken = ++activeGenerationToken;
         const { replyText } = await processCallerTurn(activeCallSid, event.voicePrompt.trim());
 
-        // If caller interrupted while we were generating, drop stale audio
-        if (myToken !== activeGenerationToken || ws.readyState !== ws.OPEN) break;
-
-        ws.send(
-          JSON.stringify({
-            type: 'text',
-            token: replyText,
-            last: true,
-          }),
-        );
+        // Stream sentence chunks cleanly so caller hears voice immediately and barge-in cuts off fast
+        const chunks = splitIntoSpokenChunks(replyText);
+        for (let i = 0; i < chunks.length; i += 1) {
+          if (myToken !== activeGenerationToken || ws.readyState !== ws.OPEN) break;
+          const isLast = i === chunks.length - 1;
+          ws.send(
+            JSON.stringify({
+              type: 'text',
+              token: isLast ? chunks[i] : `${chunks[i]} `,
+              last: isLast,
+            }),
+          );
+        }
         break;
       }
 

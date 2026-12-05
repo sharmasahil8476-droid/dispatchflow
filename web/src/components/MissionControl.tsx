@@ -54,6 +54,13 @@ export const MissionControl: React.FC<MissionControlProps> = ({ snapshot, apiBas
   );
 
   const unackedAlerts = snapshot.alerts.filter((a) => !a.acknowledged);
+  const latestTicket = snapshot.tickets[0];
+  const radarCoords: Array<{ x: number; y: number }> = [
+    { x: 74, y: 48 },
+    { x: 256, y: 54 },
+    { x: 168, y: 122 },
+  ];
+  const incidentCoord = { x: 175, y: 66 };
 
   // Auto-scroll transcript
   useEffect(() => {
@@ -551,8 +558,103 @@ export const MissionControl: React.FC<MissionControlProps> = ({ snapshot, apiBas
             </form>
           </div>
 
-          {/* RIGHT COLUMN: Live Dispatch Queue, Crew Roster & SMS Log */}
+          {/* RIGHT COLUMN: Live Tactical Radar, Dispatch Queue, Crew Roster & SMS Log */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="panel">
+              <div className="panel-header">
+                <div className="panel-title">
+                  <Radio size={16} color="#10b981" />
+                  Live Sector Dispatch Radar
+                </div>
+                <span className={`pill ${unackedAlerts.length > 0 ? 'pill-red' : 'pill-emerald'}`}>
+                  {unackedAlerts.length > 0 ? 'INCIDENT LOCKED' : 'SECTORS CLEAR'}
+                </span>
+              </div>
+              <div className="panel-body" style={{ padding: 12 }}>
+                <div className="radar-wrap">
+                  <svg viewBox="0 0 340 160" width="100%" height="148" style={{ display: 'block' }}>
+                    <defs>
+                      <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="1" />
+                      </pattern>
+                    </defs>
+                    <rect width="340" height="160" fill="url(#grid)" />
+                    <circle cx="170" cy="80" r="34" fill="none" stroke="rgba(16,185,129,0.22)" strokeDasharray="3 4" />
+                    <circle cx="170" cy="80" r="66" fill="none" stroke="rgba(16,185,129,0.16)" strokeDasharray="3 4" />
+                    <circle cx="170" cy="80" r="98" fill="none" stroke="rgba(16,185,129,0.1)" />
+
+                    {verticalSpecialists.map((sp, idx) => {
+                      const pt = radarCoords[idx % radarCoords.length];
+                      const isAssigned = latestTicket?.specialistName === sp.name;
+                      const pinColor =
+                        sp.status === 'priority_dispatch'
+                          ? '#ef4444'
+                          : sp.status === 'on_job'
+                            ? '#f59e0b'
+                            : '#10b981';
+                      return (
+                        <g key={sp.id}>
+                          {isAssigned && (
+                            <line
+                              x1={pt.x}
+                              y1={pt.y}
+                              x2={incidentCoord.x}
+                              y2={incidentCoord.y}
+                              stroke={latestTicket.urgency === 'emergency' ? '#ef4444' : '#38bdf8'}
+                              strokeWidth="2"
+                              strokeDasharray="5 4"
+                            />
+                          )}
+                          <circle cx={pt.x} cy={pt.y} r="6" fill={pinColor} />
+                          <text
+                            x={pt.x}
+                            y={pt.y + 17}
+                            textAnchor="middle"
+                            fill="#cbd5e1"
+                            fontSize="9.5"
+                            fontFamily="JetBrains Mono, monospace"
+                          >
+                            {sp.name.split(' ')[0]}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {(latestTicket || unackedAlerts.length > 0) && (
+                      <g>
+                        <circle
+                          className="radar-pulse"
+                          cx={incidentCoord.x}
+                          cy={incidentCoord.y}
+                          r="9"
+                          fill="none"
+                          stroke={unackedAlerts.length > 0 ? '#ef4444' : '#38bdf8'}
+                          strokeWidth="2"
+                        />
+                        <circle
+                          cx={incidentCoord.x}
+                          cy={incidentCoord.y}
+                          r="5"
+                          fill={unackedAlerts.length > 0 ? '#ef4444' : '#38bdf8'}
+                        />
+                        <text
+                          x={incidentCoord.x}
+                          y={incidentCoord.y - 12}
+                          textAnchor="middle"
+                          fill={unackedAlerts.length > 0 ? '#fca5a5' : '#7dd3fc'}
+                          fontSize="9.5"
+                          fontWeight="700"
+                          fontFamily="JetBrains Mono, monospace"
+                        >
+                          {latestTicket ? latestTicket.confirmationCode : 'RED ALERT'}
+                        </text>
+                      </g>
+                    )}
+                  </svg>
+                </div>
+              </div>
+            </div>
+
             <div className="panel">
               <div className="panel-header">
                 <div className="panel-title">
